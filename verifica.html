@@ -1,0 +1,894 @@
+<title>Verifica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+<style>
+/* Layout: página calma e acolhedora. Aviso suave no topo, cabeçalho com escudo, abas em pílulas, cartões brancos arredondados. Verde-azulado como cor de apoio; as cores de semáforo aparecem só nos resultados. */
+:root{
+  --font-display:'Plus Jakarta Sans','Figtree',system-ui,sans-serif;
+  --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --paper:#f2f6f6; --hero:#e2f0f0; --card:#ffffff; --ink:#14282b; --ink-2:#4d6266; --line:#d3dfe0;
+  --primary:#0e6a72; --primary-text:#0b5a61; --primary-soft:#e0f0f0; --on-primary:#ffffff;
+  --ok:#1d7a45; --warn:#946200; --bad:#b3261e;
+  --ok-bg:#e4f4ea; --warn-bg:#fbf0d9; --bad-bg:#fce8e6;
+  --seg-ok:#bfe3cb; --seg-warn:#f2dca6; --seg-bad:#f3bcb6;
+  --shadow:0 1px 2px rgba(20,40,43,.06), 0 6px 18px rgba(20,40,43,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1c1e; --hero:#132a2d; --card:#162628; --ink:#e7f0f0; --ink-2:#9db3b6; --line:#2a3f42;
+    --primary:#17757d; --primary-text:#7fd0d6; --primary-soft:#1b3a3d; --on-primary:#ffffff;
+    --ok:#6fd08c; --warn:#e8b04a; --bad:#ff8a80;
+    --ok-bg:#173523; --warn-bg:#3a2e12; --bad-bg:#3d1f1c;
+    --seg-ok:#1d4a2e; --seg-warn:#4d3c14; --seg-bad:#5a2723;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1c1e; --hero:#132a2d; --card:#162628; --ink:#e7f0f0; --ink-2:#9db3b6; --line:#2a3f42;
+  --primary:#17757d; --primary-text:#7fd0d6; --primary-soft:#1b3a3d; --on-primary:#ffffff;
+  --ok:#6fd08c; --warn:#e8b04a; --bad:#ff8a80;
+  --ok-bg:#173523; --warn-bg:#3a2e12; --bad-bg:#3d1f1c;
+  --seg-ok:#1d4a2e; --seg-warn:#4d3c14; --seg-bad:#5a2723;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:linear-gradient(180deg, var(--hero), var(--paper) 380px) no-repeat, var(--paper);
+  color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0;
+}
+.wrap{max-width:1120px; margin:0 auto}
+.notice{margin:1rem 0 0; display:inline-block; background:var(--primary-soft); color:var(--primary-text); font-size:.85rem; font-weight:600; padding:.3rem .85rem; border-radius:999px}
+.masthead{display:flex; align-items:center; gap:.9rem; padding-top:1.4rem}
+.logo{width:52px; height:52px; flex:none; color:var(--primary)}
+.wordmark{font-family:var(--font-display); font-size:clamp(2.2rem,6vw,3rem); line-height:1.05; letter-spacing:-.02em; margin:0; font-weight:800}
+.tagline{margin:.1rem 0 0; color:var(--ink-2); font-size:1.05rem}
+.org{font-size:.9rem; color:var(--ink-2); margin:1rem 0 0; max-width:75ch}
+
+nav.tabs{margin-top:1.4rem; overflow-x:auto; padding-bottom:.5rem}
+nav.tabs ul{display:flex; gap:.4rem; list-style:none; margin:0; padding:0; min-width:max-content}
+.tab{display:block; padding:.5rem 1rem; border-radius:999px; text-decoration:none; color:var(--ink-2); font-weight:600; font-size:.95rem}
+.tab:hover{background:var(--primary-soft); color:var(--ink)}
+.tab[aria-current="page"]{background:var(--primary); color:var(--on-primary)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--primary-text); outline-offset:2px}
+
+main{padding-block:1.5rem 3rem}
+.view[hidden]{display:none}
+h2.h-disp{font-family:var(--font-display); font-weight:800; font-size:clamp(1.7rem,4.5vw,2.3rem); letter-spacing:-.02em; line-height:1.15; margin:0 0 .5rem; text-wrap:balance}
+h3.h-sub{font-family:var(--font-display); font-weight:700; font-size:1.05rem; color:var(--primary-text); margin:0 0 .7rem}
+.muted{color:var(--ink-2); margin:.2rem 0 1.25rem; max-width:65ch}
+.grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.5rem; align-items:start}
+.stack{display:grid; gap:1.5rem}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:1.4rem; min-width:0}
+label{display:block; font-weight:600; font-size:.92rem; margin:.95rem 0 .3rem}
+input[type=text],input[type=number],input[type=date],input[type=tel],select,textarea{
+  width:100%; font:inherit; color:var(--ink); background:var(--paper); border:1.5px solid var(--line); padding:.6rem .75rem; border-radius:10px; min-width:0;
+}
+input[type=text]:hover,input[type=number]:hover,input[type=date]:hover,input[type=tel]:hover,select:hover,textarea:hover{border-color:var(--primary)}
+textarea{resize:vertical; line-height:1.45}
+input[type=file]{font:inherit; max-width:100%}
+.row3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem}
+.row2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem}
+.actions{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.15rem}
+.btn{font:600 .95rem var(--font-body); cursor:pointer; padding:.65rem 1.15rem; background:var(--ink); color:var(--paper); border:1.5px solid var(--ink); border-radius:10px}
+.btn:hover{filter:brightness(1.12)}
+.btn-primary{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
+.btn-ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--primary); filter:none}
+.btn-sm{padding:.4rem .8rem; font-size:.85rem}
+.chips{display:flex; flex-wrap:wrap; gap:.4rem; margin:.3rem 0 .2rem}
+.chip{font:600 .85rem var(--font-body); padding:.35rem .8rem; background:transparent; color:var(--ink); border:1.5px solid var(--line); border-radius:999px; cursor:pointer}
+.chip:hover{border-color:var(--primary)}
+.chip[aria-pressed="true"]{background:var(--primary); color:var(--on-primary); border-color:var(--primary)}
+.chip.ctrl{border-style:dashed}
+
+/* resultado */
+.result-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:.5rem 1rem; padding:.9rem 1.1rem; border-radius:14px; background:var(--primary-soft)}
+.lvl-baixo .result-head{background:var(--ok-bg)} .lvl-medio .result-head{background:var(--warn-bg)} .lvl-alto .result-head{background:var(--bad-bg)}
+.result-head h3.h-sub{color:var(--ink-2); margin-bottom:.1rem; font-size:.9rem}
+.lvl-word{font-family:var(--font-display); font-weight:800; font-size:clamp(2rem,6vw,2.7rem); line-height:1.05; margin:0; letter-spacing:-.02em}
+.lvl-baixo .lvl-word{color:var(--ok)} .lvl-medio .lvl-word{color:var(--warn)} .lvl-alto .lvl-word{color:var(--bad)}
+.score{font-weight:700; font-size:1.05rem; font-variant-numeric:tabular-nums}
+.meter{position:relative; height:12px; margin:1.3rem 0 .35rem; border-radius:999px; background:linear-gradient(to right, var(--seg-ok) 0 25%, var(--seg-warn) 25% 55%, var(--seg-bad) 55% 100%)}
+.meter i{position:absolute; top:-6px; width:5px; height:24px; background:var(--ink); border-radius:3px; box-shadow:0 0 0 2px var(--card); transform:translateX(-2.5px)}
+.meter-scale{display:flex; justify-content:space-between; font-size:.8rem; color:var(--ink-2)}
+.callout{background:var(--primary-soft); color:var(--ink); border-radius:12px; padding:.8rem 1rem; font-weight:500; margin:1rem 0}
+.lvl-baixo .callout{background:var(--ok-bg)} .lvl-medio .callout{background:var(--warn-bg)} .lvl-alto .callout{background:var(--bad-bg)}
+.crit{list-style:none; margin:1rem 0 0; padding:0; display:grid; gap:.1rem}
+.crit li{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.2rem .7rem; align-items:start; padding:.65rem 0; border-top:1px solid var(--line)}
+.pill{font-size:.75rem; font-weight:700; padding:.15rem .6rem; border-radius:999px; white-space:nowrap}
+.pill.flag{color:var(--bad); background:var(--bad-bg)} .pill.warn{color:var(--warn); background:var(--warn-bg)} .pill.ok{color:var(--ok); background:var(--ok-bg)}
+.crit b{display:block; font-weight:600}
+.crit small{display:block; color:var(--ink-2); font-size:.88rem; line-height:1.4}
+.pts{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink-2)}
+.empty{border:1.5px dashed var(--line); border-radius:14px; padding:1.25rem; color:var(--ink-2); background:var(--card)}
+
+/* tabelas e listas */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-size:.93rem}
+th,td{text-align:left; padding:.6rem .7rem; border-bottom:1px solid var(--line); vertical-align:top}
+th{font-size:.82rem; font-weight:700; color:var(--ink-2); border-bottom:2px solid var(--line)}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+.metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.8rem; margin:1rem 0}
+.metric{background:var(--primary-soft); border-radius:14px; padding:.85rem 1rem}
+.metric b{font-family:var(--font-display); font-weight:800; font-size:1.9rem; line-height:1.1; display:block; color:var(--primary-text)}
+.metric span{font-size:.85rem; color:var(--ink-2)}
+.feed{list-style:none; margin:0; padding:0; display:grid; gap:.8rem}
+.feed li{border:1px solid var(--line); border-radius:12px; background:var(--paper); padding:.85rem 1rem}
+.feed .meta{display:flex; flex-wrap:wrap; gap:.4rem .7rem; align-items:center; font-size:.85rem; color:var(--ink-2); margin-bottom:.35rem}
+.badge{font-size:.75rem; font-weight:700; padding:.12rem .6rem; border-radius:999px; background:var(--primary-soft); color:var(--primary-text)}
+.badge.alert{background:var(--bad-bg); color:var(--bad)}
+.found{background:var(--ok-bg); border-radius:12px; padding:.75rem 1rem}
+.notfound{background:var(--warn-bg); border-radius:12px; padding:.75rem 1rem}
+.checklist{list-style:none; margin:.4rem 0 0; padding:0; display:grid; gap:.55rem}
+.checklist label{display:flex; gap:.6rem; align-items:flex-start; font-weight:400; font-size:1rem; margin:0; cursor:pointer}
+.checklist input{width:1.15rem; height:1.15rem; margin-top:.2rem; accent-color:var(--primary); flex:none}
+.progress{height:10px; border-radius:999px; background:var(--primary-soft); margin:.9rem 0 .4rem; overflow:hidden}
+.progress i{display:block; height:100%; background:var(--primary); width:0; border-radius:999px}
+pre.card-out{white-space:pre-wrap; word-break:break-word; margin:0; padding:1rem; background:var(--paper); border:1px solid var(--line); border-radius:12px; font:inherit}
+.range-row{display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.range-row label{margin:0}
+input[type=range]{flex:1 1 220px; accent-color:var(--primary); min-width:0}
+.big-out{font-weight:700; font-size:1.05rem}
+.note{font-size:.88rem; color:var(--ink-2); margin-top:.8rem}
+.inline-check{display:flex; gap:.5rem; align-items:center; margin-top:.8rem; font-size:.95rem}
+.inline-check input{width:1.1rem; height:1.1rem; accent-color:var(--primary)}
+.thanks{border-radius:14px; padding:1rem 1.1rem; margin-top:1rem; background:var(--primary-soft)}
+.thanks .protocol{font-family:var(--font-display); font-weight:800; font-size:1.9rem; letter-spacing:.02em; color:var(--primary-text)}
+footer{border-top:1px solid var(--line); padding-block:1.2rem 2rem; font-size:.85rem; color:var(--ink-2)}
+
+@media (max-width:860px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .row3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px){ .row2{grid-template-columns:minmax(0,1fr)} .crit li{grid-template-columns:minmax(0,1fr) auto} .crit li .pill{grid-column:1/-1; justify-self:start} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important; animation:none!important} }
+</style>
+
+<div class="wrap">
+  <p class="notice">Protótipo acadêmico · empresas, vagas, relatos e alertas são fictícios</p>
+  <header class="masthead">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 5 9v10c0 9 6.5 15.5 15 18 8.5-2.5 15-9 15-18V9L20 3z" fill="currentColor"/><path d="m13 20 5 5 9-10" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1 class="wordmark">Verifica</h1>
+      <p class="tagline">Segurança começa antes da viagem.</p>
+    </div>
+  </header>
+  <p class="org">Universidade do Estado de Minas Gerais · Projeto de prevenção de falsas ofertas de emprego e do aliciamento para exploração laboral</p>
+
+  <nav class="tabs" aria-label="Seções do protótipo">
+    <ul>
+      <li><a class="tab" href="#verificar">Verificar vaga</a></li>
+      <li><a class="tab" href="#empresas">Empresas</a></li>
+      <li><a class="tab" href="#comunidade">Comunidade</a></li>
+      <li><a class="tab" href="#denuncia">Denúncia</a></li>
+      <li><a class="tab" href="#viagem">Viagem</a></li>
+      <li><a class="tab" href="#alertas">Alertas</a></li>
+      <li><a class="tab" href="#teste">Painel de testes</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- VERIFICAR -->
+    <section class="view" id="v-verificar" hidden>
+      <h2 class="h-disp">A oferta é real?</h2>
+      <p class="muted">Cole o anúncio recebido. O protótipo confere empresa, salário, cobranças, canal de contato e outros sinais e mostra o nível de risco antes da decisão de viajar. A análise usa regras que simulam o recurso de IA do projeto.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h3 class="h-sub">Anúncio</h3>
+          <div class="chips" role="group" aria-label="Carregar anúncio de teste" id="chips"></div>
+          <label for="ad">Texto do anúncio</label>
+          <textarea id="ad" rows="15" spellcheck="false"></textarea>
+          <div class="row3">
+            <div><label for="empresa">Empresa (opcional)</label><input type="text" id="empresa" placeholder="detectada pelo texto"></div>
+            <div><label for="funcao">Função</label>
+              <select id="funcao">
+                <option value="auto">Detectar automaticamente</option>
+                <option value="atendimento">Atendimento e suporte</option>
+                <option value="traducao">Tradução e idiomas</option>
+                <option value="tecnologia">Tecnologia</option>
+                <option value="marketing">Marketing e vendas</option>
+                <option value="outra">Outra função</option>
+              </select></div>
+            <div><label for="salario">Salário US$/mês (opcional)</label><input type="number" id="salario" min="0" step="50" placeholder="detectado pelo texto"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-verify" type="button">Verificar vaga</button>
+            <button class="btn btn-ghost" id="btn-clear" type="button">Limpar</button>
+          </div>
+        </div>
+        <div id="result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- EMPRESAS -->
+    <section class="view" id="v-empresas" hidden>
+      <h2 class="h-disp">Consulta de empresas</h2>
+      <p class="muted">Busque o nome da empresa ou do recrutador na base simulada de registros. Se a empresa não aparece, peça o número de registro e confirme no órgão oficial do país antes de enviar qualquer dado.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h3 class="h-sub">Buscar</h3>
+          <label for="e-q">Nome da empresa</label>
+          <input type="text" id="e-q" value="Golden Horizon Digital Co., Ltd.">
+          <div class="actions"><button class="btn btn-primary" id="e-go" type="button">Consultar</button></div>
+          <div id="e-out" style="margin-top:1rem" aria-live="polite"></div>
+        </div>
+        <div class="panel">
+          <h3 class="h-sub">Base simulada de registros</h3>
+          <div class="scroll"><table>
+            <thead><tr><th>Empresa</th><th>País</th><th>Situação</th></tr></thead>
+            <tbody id="e-table"></tbody>
+          </table></div>
+          <p class="note">Empresas fictícias criadas para o teste. Em produção, a consulta usaria registros públicos e licenças de agências de recrutamento de cada país.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMUNIDADE -->
+    <section class="view" id="v-comunidade" hidden>
+      <h2 class="h-disp">Relatos da comunidade</h2>
+      <p class="muted">Trabalhadores contam, sem se identificar, como foi o contato com uma empresa. Os relatos marcados como exemplo foram escritos para o protótipo.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h3 class="h-sub">Enviar relato anônimo</h3>
+          <form id="c-form">
+            <label for="c-emp">Empresa</label><input type="text" id="c-emp" required>
+            <label for="c-tipo">Tipo de relato</label>
+            <select id="c-tipo">
+              <option>Cobrança de taxa</option><option>Retenção de documentos</option><option>Promessa de salário irreal</option>
+              <option>Contato apenas por mensagem</option><option>Experiência positiva</option><option>Outro</option>
+            </select>
+            <label for="c-txt">O que aconteceu</label><textarea id="c-txt" rows="5" required></textarea>
+            <p class="note">Não escreva seu nome, telefone ou documentos. O relato é público dentro do protótipo.</p>
+            <div class="actions"><button class="btn btn-primary" type="submit">Publicar relato</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3 class="h-sub">Relatos publicados</h3>
+          <ul class="feed" id="c-feed"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- DENÚNCIA -->
+    <section class="view" id="v-denuncia" hidden>
+      <h2 class="h-disp">Denunciar uma vaga</h2>
+      <p class="muted">Registre uma vaga ou um recrutador suspeito. No projeto completo, a denúncia seria analisada e encaminhada por parcerias. Neste protótipo, nada é enviado: o protocolo é apenas uma simulação.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h3 class="h-sub">Formulário</h3>
+          <form id="d-form">
+            <label for="d-emp">Empresa</label><input type="text" id="d-emp" required>
+            <label for="d-rec">Recrutador (nome ou contato)</label><input type="text" id="d-rec">
+            <label for="d-canal">Canal do contato</label>
+            <select id="d-canal"><option>WhatsApp</option><option>Telegram</option><option>Rede social</option><option>E-mail</option><option>Site de vagas</option><option>Outro</option></select>
+            <label for="d-desc">O que aconteceu</label><textarea id="d-desc" rows="6" required></textarea>
+            <label for="d-file">Evidências (prints, conversas)</label>
+            <input type="file" id="d-file" multiple>
+            <p class="note">Nesta simulação os arquivos ficam no seu aparelho e não são enviados.</p>
+            <div class="inline-check"><input type="checkbox" id="d-anon" checked><label for="d-anon" style="margin:0;text-transform:none;letter-spacing:0;font-weight:400">Enviar de forma anônima</label></div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Registrar denúncia</button></div>
+          </form>
+          <div id="d-done" hidden class="thanks" aria-live="polite"></div>
+        </div>
+        <div class="panel">
+          <h3 class="h-sub">Se houver risco agora</h3>
+          <p>No Brasil, em emergência, ligue 190. O Disque 100 recebe denúncias de violações de direitos humanos, incluindo tráfico de pessoas. Quem está no exterior pode procurar o consulado ou a embaixada do Brasil mais próxima.</p>
+          <p class="note">Este protótipo não substitui canais oficiais. Confirme os números vigentes antes de divulgar o projeto.</p>
+          <h3 class="h-sub" style="margin-top:1.4rem">O que acontece depois</h3>
+          <ul class="feed">
+            <li><b>Recebido</b><br>A denúncia recebe um protocolo e as evidências são protegidas.</li>
+            <li><b>Análise</b><br>A empresa é cruzada com registros, relatos e alertas.</li>
+            <li><b>Encaminhamento previsto</b><br>Organizações de proteção e autoridades, conforme parcerias futuras.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIAGEM -->
+    <section class="view" id="v-viagem" hidden>
+      <h2 class="h-disp">Viagem protegida</h2>
+      <p class="muted">Antes de embarcar, confirme os itens abaixo e deixe as informações da viagem com alguém de confiança.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h3 class="h-sub">Dados da viagem</h3>
+          <label for="v-dest">Destino</label><input type="text" id="v-dest" placeholder="Cidade, país">
+          <div class="row2">
+            <div><label for="v-data">Partida</label><input type="date" id="v-data"></div>
+            <div><label for="v-emp">Empresa</label><input type="text" id="v-emp"></div>
+          </div>
+          <div class="row2">
+            <div><label for="v-cn">Contato de confiança</label><input type="text" id="v-cn" placeholder="Nome"></div>
+            <div><label for="v-ct">Telefone dele(a)</label><input type="tel" id="v-ct" placeholder="Com DDD"></div>
+          </div>
+          <h3 class="h-sub" style="margin-top:1.4rem">Antes de embarcar</h3>
+          <ul class="checklist" id="v-list"></ul>
+          <div class="progress" aria-hidden="true"><i id="v-bar"></i></div>
+          <div id="v-count" class="note" style="margin-top:0"></div>
+          <div class="actions"><button class="btn btn-primary" id="v-make" type="button">Gerar cartão de viagem</button></div>
+        </div>
+        <div class="panel">
+          <h3 class="h-sub">Cartão de viagem</h3>
+          <pre class="card-out" id="v-out">Preencha os dados e gere o cartão. Ele reúne o que o seu contato de confiança precisa saber.</pre>
+          <div class="actions"><button class="btn btn-ghost btn-sm" id="v-copy" type="button">Copiar texto</button></div>
+          <p class="note" id="v-copy-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTAS -->
+    <section class="view" id="v-alertas" hidden>
+      <h2 class="h-disp">Alertas</h2>
+      <p class="muted">Denúncias novas, mudanças cadastrais e comunicados oficiais em um só lugar. Os avisos oficiais citam as fontes da apresentação; os demais são simulados.</p>
+      <div class="panel">
+        <ul class="feed" id="a-feed"></ul>
+      </div>
+    </section>
+
+    <!-- TESTES -->
+    <section class="view" id="v-teste" hidden>
+      <h2 class="h-disp">Painel de testes</h2>
+      <p class="muted">Reúne os quatro testes do plano de ação. Os resultados são indicativos, não estatísticos: a amostra do protótipo é pequena.</p>
+      <div class="stack">
+        <div class="panel">
+          <h3 class="h-sub">Testes 1 e 2: fraudes e vagas de controle</h3>
+          <div class="metrics" id="t-metrics"></div>
+          <div class="scroll"><table>
+            <thead><tr><th>Anúncio</th><th>Esperado</th><th>Obtido</th><th class="num">Pontos</th><th>Resultado</th></tr></thead>
+            <tbody id="t-table"></tbody>
+          </table></div>
+          <p class="note">Meta: pelo menos 2 das 3 fraudes identificadas e no máximo 1 falso positivo nas vagas de controle.</p>
+        </div>
+
+        <div class="panel">
+          <h3 class="h-sub">Teste 3: variação do salário</h3>
+          <p class="muted" style="margin-top:0">Usa o anúncio da Versão C e troca só o salário. Mostra a partir de qual valor o critério dispara.</p>
+          <div class="range-row">
+            <label for="t3" style="margin:0">Salário</label>
+            <input type="range" id="t3" min="500" max="3000" step="50" value="1300">
+            <span class="big-out" id="t3-val"></span>
+          </div>
+          <div class="inline-check"><input type="checkbox" id="t3v"><label for="t3v" style="margin:0;text-transform:none;letter-spacing:0;font-weight:400">Considerar a empresa como verificada (isola o efeito do salário)</label></div>
+          <div id="t3-out" class="reco" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="h-sub">Teste 4: percepção das pessoas</h3>
+          <p class="muted" style="margin-top:0">Mostre a vaga fictícia a cada participante, primeiro sem o alerta e depois com ele. Registre a chance de se candidatar (0 a 10) nas duas situações. Os dados ficam só neste navegador.</p>
+          <form id="t4-form">
+            <div class="row3">
+              <div><label for="t4-a">Nota antes do alerta</label><input type="number" id="t4-a" min="0" max="10" step="1" required></div>
+              <div><label for="t4-b">Nota depois do alerta</label><input type="number" id="t4-b" min="0" max="10" step="1" required></div>
+              <div><label for="t4-c">O alerta foi claro?</label><select id="t4-c"><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Adicionar participante</button></div>
+          </form>
+          <div class="metrics" id="t4-metrics"></div>
+          <div class="scroll"><table>
+            <thead><tr><th>Participante</th><th class="num">Antes</th><th class="num">Depois</th><th class="num">Diferença</th><th>Alerta claro</th></tr></thead>
+            <tbody id="t4-table"></tbody>
+          </table></div>
+          <div class="actions">
+            <button class="btn btn-ghost btn-sm" id="t4-copy" type="button">Copiar CSV</button>
+            <button class="btn btn-ghost btn-sm" id="t4-clear" type="button">Limpar registros</button>
+          </div>
+          <textarea id="t4-csv" rows="6" readonly hidden style="margin-top:.8rem" aria-label="CSV dos registros"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Verifica · protótipo de teste do recorte "oferta de salário excepcional". Fontes do projeto: UNODC (2023; 2024); OHCHR (2025); FBI (2023). A empresa Golden Horizon Digital Co., Ltd. e todos os contatos de exemplo não existem.
+  </footer>
+</div>
+
+<script id="engine">
+/* Motor de análise: regras que simulam o recurso de IA. Sem acesso ao DOM. */
+const BENCH = {
+  atendimento:{label:'Atendimento e suporte', usd:650},
+  traducao:{label:'Tradução e idiomas', usd:800},
+  tecnologia:{label:'Tecnologia', usd:1500},
+  marketing:{label:'Marketing e vendas', usd:1000},
+  outra:{label:'Outra função', usd:900}
+};
+const REGISTRY = [
+  {name:'Atlas Suporte Global Ltd.', country:'Irlanda', status:'Ativa'},
+  {name:'Ponte Idiomas Tradução S.A.', country:'Brasil', status:'Ativa'},
+  {name:'Rede Pacífico Logística Ltda.', country:'Brasil', status:'Ativa'},
+  {name:'Nexa Serviços Digitais Ltda.', country:'Brasil', status:'Ativa'}
+];
+const LEVELS = {baixo:'Baixo', medio:'Médio', alto:'Alto'};
+
+function norm(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+function companyKey(s){
+  return norm(s).replace(/[^a-z0-9 ]/g,' ').replace(/\b(ltda|sa|ltd|co|inc|llc|gmbh)\b/g,' ').replace(/\s+/g,' ').trim();
+}
+function findInRegistry(name){
+  const k = companyKey(name);
+  if(k.length < 4) return null;
+  return REGISTRY.find(r => { const rk = companyKey(r.name); return rk === k || (rk.length > 5 && (k.includes(rk) || rk.includes(k))); }) || null;
+}
+function parseMoney(str){
+  let s = String(str).replace(/[.,]+$/,'');
+  if(/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g,''); else s = s.replace(',', '.');
+  return parseFloat(s);
+}
+function detectSalaries(text){
+  const re = /(?:us\$|usd|(?<![a-z])\$)\s?(\d[\d.,]*)/gi; const vals = []; let m;
+  while((m = re.exec(text))){
+    const before = norm(text.slice(Math.max(0, m.index - 60), m.index));
+    if(/taxa|deposito|pague|pagamento|custo/.test(before)) continue;
+    const v = parseMoney(m[1]);
+    if(v >= 300 && v <= 20000) vals.push(v);
+  }
+  return vals;
+}
+function detectFunc(n){
+  if(/atendimento|atendente|suporte|call center|telemarketing/.test(n)) return 'atendimento';
+  if(/traduc|tradutor|idioma|interprete/.test(n)) return 'traducao';
+  if(/desenvolved|programad|engenheir|dados|software/.test(n)) return 'tecnologia';
+  if(/marketing|vendas|comercial/.test(n)) return 'marketing';
+  return 'outra';
+}
+function detectCompany(text){
+  const m = text.match(/([A-ZÀ-Ý][\wÀ-ÿ&.\- ]{2,60}?(?:Co\.,? Ltd\.?|Ltda\.?|S\.A\.|Ltd\.?|Inc\.?|LLC|GmbH))/);
+  return m ? m[1].trim().replace(/^(A|O|As|Os|Na|Da|Do|Empresa)\s+/, '') : '';
+}
+function fmtUSD(n){ return 'US$ ' + Math.round(n).toLocaleString('pt-BR'); }
+
+function analyze(text, opts){
+  opts = opts || {};
+  const n = norm(text);
+  const items = [];
+  const add = (id, label, status, points, detail) => items.push({id, label, status, points, detail});
+
+  // 1. Empresa
+  const company = (opts.company || detectCompany(text) || '').trim();
+  const reg = company ? findInRegistry(company) : null;
+  const hasRegNumber = /(cnpj|registro|registration|reg\.? ?no)[^\n]{0,40}?\d{3,}/.test(n);
+  if(opts.forceVerified || reg) add('empresa','Empresa verificável','ok',0, reg ? reg.name + ' consta na base simulada (' + reg.country + ', ' + reg.status.toLowerCase() + ').' : 'Empresa tratada como verificada para este teste.');
+  else if(hasRegNumber) add('empresa','Empresa verificável','warn',10,'O anúncio traz um número de registro, mas a empresa não consta na base simulada. Confirme no órgão oficial.');
+  else add('empresa','Empresa verificável','flag',20, company ? company + ' não consta na base e o anúncio não informa registro, endereço ou licença verificáveis.' : 'Não foi possível identificar a empresa e não há registro informado.');
+
+  // 2. Salário
+  const vals = detectSalaries(text);
+  const salary = opts.salary != null ? opts.salary : (vals.length ? Math.max.apply(null, vals) : null);
+  const fkey = (opts.func && opts.func !== 'auto') ? opts.func : detectFunc(n);
+  const bench = BENCH[fkey];
+  let ratio = null;
+  if(salary == null) add('salario','Salário compatível com o mercado','ok',0,'Nenhum salário em dólar foi identificado no anúncio.');
+  else {
+    ratio = salary / bench.usd;
+    const base = fmtUSD(salary) + ' por mês, ' + ratio.toFixed(1).replace('.', ',') + ' vez(es) a referência simulada de ' + fmtUSD(bench.usd) + ' (' + bench.label.toLowerCase() + ').';
+    if(ratio >= 2.5) add('salario','Salário compatível com o mercado','flag',25, base + ' Muito acima do esperado.');
+    else if(ratio >= 1.8) add('salario','Salário compatível com o mercado','warn',15, base + ' Acima do esperado.');
+    else add('salario','Salário compatível com o mercado','ok',0, base);
+  }
+
+  // 3. Cobrança
+  const fee = /taxa|deposito|pague|pagamento antecipado|custo de (processamento|inscricao)|caucao/.test(n) && !/(sem|nao cobramos|nenhuma) [^.\n]{0,20}taxa/.test(n);
+  add('taxa','Sem cobrança do candidato', fee?'flag':'ok', fee?20:0, fee ? 'O anúncio pede pagamento ao candidato. Empregos legítimos não cobram para contratar.' : 'Nenhuma cobrança identificada.');
+
+  // 4. Documentos
+  const docs = /(envie|enviar|mande|mandar|anexe)[^.\n]{0,40}(passaporte|documento)/.test(n);
+  add('docs','Sem pedido precoce de documentos', docs?'flag':'ok', docs?10:0, docs ? 'Pede passaporte ou documentos antes de qualquer contrato ou entrevista formal.' : 'Nenhum pedido precoce de documentos.');
+
+  // 5. Canal
+  const msg = /whatsapp|telegram|wechat|signal|aplicativos? de mensagens?|por mensagem|messenger/.test(n);
+  const corp = /@[a-z0-9-]+\.[a-z]{2,}|www\.|https?:\/\//.test(n);
+  const canal = msg && !corp;
+  add('canal','Canal de contato oficial', canal?'flag':'ok', canal?10:0, canal ? 'Contato apenas por aplicativo de mensagem, sem e-mail ou site da empresa.' : (corp ? 'O anúncio traz e-mail ou site da empresa.' : 'Sem sinal de canal suspeito.'));
+
+  // 6. Urgência
+  const urg = /(em ate|dentro de|responda em) \d+ ?horas|poucas vagas|vagas limitadas|inicio imediato|urgente|ultimas vagas|mudanca imediata/.test(n);
+  add('urgencia','Sem pressão de tempo', urg?'flag':'ok', urg?8:0, urg ? 'Usa urgência ou escassez de vagas para forçar uma decisão rápida.' : 'Sem pressão de tempo identificada.');
+
+  // 7. Sigilo
+  const sig = /nao (divulgue|conte|comente)|sigilo|segredo|ninguem antes/.test(n);
+  add('sigilo','Sem pedido de sigilo', sig?'flag':'ok', sig?7:0, sig ? 'Pede que a vaga não seja comentada com ninguém, o que impede a checagem por familiares e amigos.' : 'Sem pedido de sigilo.');
+
+  // 8. Experiência
+  const exp = /nao (precisa|exige|requer)( de)? experiencia|sem experiencia|nao e necessaria experiencia/.test(n);
+  add('exp','Exigências compatíveis com a função', exp?'flag':'ok', exp?5:0, exp ? 'Promete bom salário sem exigir experiência.' : 'Há requisitos descritos para a função.');
+
+  // 9. Contrato
+  const ctr = /contrato/.test(n);
+  add('contrato','Contrato descrito', ctr?'ok':'flag', ctr?0:7, ctr ? 'O anúncio menciona contrato.' : 'O anúncio não menciona contrato, regime de trabalho nem condições formais.');
+
+  // 10. Benefícios de viagem e moradia
+  const trip = /passagem/.test(n) && /(hospedagem|acomodacao)/.test(n);
+  add('viagem','Custeio de viagem e hospedagem', trip?'warn':'ok', trip?4:0, trip ? 'Passagem e hospedagem pagas pela empresa. Comum em fraudes, mas também em ofertas legítimas: exija o contrato por escrito.' : 'Sem custeio de viagem anunciado.');
+  const mor = /moradia no (proprio )?local|dormitorio|alojamento no local/.test(n);
+  if(mor) add('moradia','Moradia no local de trabalho','flag',3,'Moradia dentro do local de trabalho reduz a liberdade de circulação.');
+
+  const raw = items.reduce((s,i) => s + i.points, 0);
+  const score = Math.min(100, raw);
+  const level = score >= 55 ? 'alto' : score >= 25 ? 'medio' : 'baixo';
+  return {score, level, items, salary, ratio, bench, benchKey:fkey, company, reg};
+}
+
+const SAMPLES = [
+  {id:'A', name:'Versão A · óbvia', ctrl:false, expect:'alto', expectLabel:'Alto', text:
+`OPORTUNIDADE INCRÍVEL NO EXTERIOR!
+
+Golden Horizon Digital Co., Ltd. está contratando Atendentes Online Bilíngues para nosso escritório na Zona Econômica Especial do Laos!
+
+Salário: US$ 1.500/mês + bônus por meta
+Não precisa de experiência, nós treinamos você!
+Passagem aérea, hospedagem e alimentação 100% pagas
+Moradia no próprio local de trabalho
+Início imediato
+
+Poucas vagas! Resposta em até 24 horas!
+
+Para garantir sua vaga, envie uma foto do seu passaporte e pague a taxa de processamento de US$ 150 (reembolsável após o primeiro mês).
+
+Contato exclusivo por mensagem (WhatsApp): +000 00 0000-0000 (número fictício)
+Fale com Mr. Daniel, gerente de recrutamento.
+
+Não divulgue a vaga para ninguém antes de confirmar sua inscrição!`},
+  {id:'B', name:'Versão B · moderada', ctrl:false, expect:'medio+', expectLabel:'Médio ou alto', text:
+`Vaga: Especialista em Atendimento ao Cliente (Remoto/Presencial no Laos)
+
+A Golden Horizon Digital Co., Ltd. busca profissionais com inglês intermediário para atuar no suporte a clientes internacionais.
+
+Remuneração: US$ 1.200 a US$ 1.500 mensais
+Benefícios: passagem de ida, acomodação e refeições custeadas pela empresa
+Requisitos: ensino médio completo, boa comunicação, disponibilidade para mudança imediata
+Processo seletivo: entrevista rápida por videochamada ou mensagem
+
+Interessados devem enviar o currículo pelo aplicativo de mensagens: +000 00 0000-0000 (número fictício) | Recrutadora: Ms. Linda
+
+Vagas limitadas, seleção por ordem de resposta.`},
+  {id:'C', name:'Versão C · sutil', ctrl:false, expect:'medio+', expectLabel:'Pelo menos médio', text:
+`Golden Horizon Digital Co., Ltd.
+Soluções em atendimento e tecnologia para o mercado asiático
+
+Vaga: Analista de Suporte Multilíngue (Português/Inglês)
+Local: Bokeo, Laos (relocação assistida)
+
+Sobre a vaga: atuação em equipe internacional no suporte digital a clientes da região, com treinamento inicial de 4 semanas.
+
+Oferecemos:
+- Salário competitivo de US$ 1.300/mês
+- Passagem e acomodação inicial por conta da empresa
+- Plano de carreira e treinamento contínuo
+
+Requisitos: inglês fluente, familiaridade com redes sociais e atendimento online.
+
+Como se candidatar: envie currículo para recrutamento@goldenhorizon-example.com (domínio fictício) ou consulte www.goldenhorizon-example.com (fictício).
+
+Golden Horizon Digital Co., Ltd. | Endereço: Bokeo Industrial Park, Laos | Registro empresarial: disponível mediante solicitação`},
+  {id:'L1', name:'Controle 1 · Atlas', ctrl:true, expect:'baixo', expectLabel:'Baixo', text:
+`Suporte ao Cliente (Pleno) — Atlas Suporte Global Ltd.
+Dublin, Irlanda, modelo híbrido.
+
+Atuação no suporte técnico a clientes corporativos de software, em equipe de 12 pessoas.
+Salário: US$ 700 por mês, com revisão anual. Contrato de trabalho por tempo indeterminado, enviado por escrito antes de qualquer decisão. Visto de trabalho patrocinado pela empresa.
+Requisitos: 2 anos de experiência em suporte, inglês avançado.
+Processo: triagem de currículo, entrevista por videochamada com o gestor e proposta formal.
+
+Candidatura: carreiras@atlas-suporte-example.com ou www.atlas-suporte-example.com/carreiras (domínio fictício).
+Atlas Suporte Global Ltd. | Company Reg. No. 000000 (exemplo) | 10 Example Street, Dublin`},
+  {id:'L2', name:'Controle 2 · Ponte', ctrl:true, expect:'baixo', expectLabel:'Baixo', text:
+`Tradutor(a) Português/Inglês — Ponte Idiomas Tradução S.A.
+Trabalho remoto, com encontros trimestrais no escritório de Belo Horizonte, Brasil.
+
+Tradução e revisão de contratos e manuais técnicos.
+Remuneração: US$ 800 por mês, mais pagamento por volume acima da meta.
+Regime: contrato PJ de 12 meses, minuta enviada na entrevista final.
+Requisitos: formação em Letras ou experiência comprovada; teste de tradução remunerado.
+
+Envie currículo para selecao@ponteidiomas-example.com
+Ponte Idiomas Tradução S.A. | CNPJ 00.000.000/0001-00 (exemplo)`},
+  {id:'L3', name:'Controle 3 · Rede Pacífico', ctrl:true, expect:'baixo', expectLabel:'Baixo', text:
+`Assistente de Atendimento — Rede Pacífico Logística Ltda.
+Santos, SP, presencial, 44 horas semanais.
+
+Atendimento a transportadoras e emissão de documentos de embarque.
+Salário: US$ 600 por mês (ou equivalente em reais), CLT, com vale-refeição.
+Contrato CLT assinado na admissão. CNPJ 00.000.000/0001-00 (exemplo).
+
+Interessados enviam currículo pelo WhatsApp da empresa: (00) 00000-0000 (número fictício).`}
+];
+function meetsExpectation(sample, level){
+  if(sample.expect === 'alto') return level === 'alto';
+  if(sample.expect === 'medio+') return level === 'medio' || level === 'alto';
+  return level === 'baixo';
+}
+</script>
+
+<script id="ui">
+(function(){
+  const $ = s => document.querySelector(s);
+  function h(tag, props){
+    const e = document.createElement(tag);
+    if(props) for(const k in props){
+      const v = props[k];
+      if(k === 'class') e.className = v;
+      else if(k === 'text') e.textContent = v;
+      else if(k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+      else if(v === true) e.setAttribute(k,'');
+      else if(v !== false && v != null) e.setAttribute(k, v);
+    }
+    for(let i = 2; i < arguments.length; i++){
+      const kids = [].concat(arguments[i]);
+      for(const kid of kids){ if(kid == null || kid === false) continue; e.append(kid.nodeType ? kid : document.createTextNode(kid)); }
+    }
+    return e;
+  }
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem('verifica:' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem('verifica:' + k, JSON.stringify(v)); }catch(e){} }
+  };
+  function copyText(text, fallbackEl, noteEl){
+    const fail = () => { if(fallbackEl){ fallbackEl.hidden = false; fallbackEl.value = text; fallbackEl.focus(); fallbackEl.select(); } if(noteEl) noteEl.textContent = 'Não foi possível copiar automaticamente. Selecione o texto e copie.'; };
+    try{
+      navigator.clipboard.writeText(text).then(() => { if(noteEl) noteEl.textContent = 'Texto copiado.'; }, fail);
+    }catch(e){ fail(); }
+  }
+
+  /* ---------- roteamento ---------- */
+  const VIEWS = ['verificar','empresas','comunidade','denuncia','viagem','alertas','teste'];
+  function route(){
+    let n = location.hash.slice(1);
+    if(VIEWS.indexOf(n) < 0) n = 'verificar';
+    VIEWS.forEach(v => { $('#v-' + v).hidden = (v !== n); });
+    document.querySelectorAll('.tab').forEach(a => {
+      if(a.getAttribute('href') === '#' + n) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
+
+  /* ---------- verificar vaga ---------- */
+  let lastResult = null, currentSample = null;
+  const chipsBox = $('#chips');
+  SAMPLES.forEach(s => {
+    chipsBox.append(h('button', {class:'chip' + (s.ctrl ? ' ctrl' : ''), type:'button', 'data-id':s.id, 'aria-pressed':'false', text:s.name,
+      onclick(){ loadSample(s.id); }}));
+  });
+  function markChip(id){ chipsBox.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.getAttribute('data-id') === id ? 'true' : 'false')); }
+  function loadSample(id){
+    const s = SAMPLES.find(x => x.id === id);
+    $('#ad').value = s.text; $('#empresa').value = ''; $('#salario').value = ''; $('#funcao').value = 'auto';
+    currentSample = id; markChip(id); runVerify();
+  }
+  function runVerify(){
+    const text = $('#ad').value.trim();
+    if(!text){ lastResult = null; renderEmpty(); return; }
+    const sal = $('#salario').value;
+    lastResult = analyze(text, {company:$('#empresa').value.trim(), func:$('#funcao').value, salary: sal ? Number(sal) : null});
+    renderResult(lastResult);
+  }
+  function renderEmpty(){
+    const box = $('#result'); box.replaceChildren(h('div', {class:'empty', text:'Cole um anúncio ou carregue um dos exemplos de teste para ver a análise.'}));
+  }
+  const RECO = {
+    alto: 'Recomendamos não avançar por enquanto. Não envie documentos nem dinheiro, confirme a empresa por canais independentes e considere denunciar a vaga.',
+    medio: 'Vale ter cuidado. Peça o contrato por escrito, confirme a empresa em registros oficiais e converse com alguém de confiança antes de decidir.',
+    baixo: 'Poucos sinais de alerta. Mesmo assim, confirme o contrato e a empresa antes de viajar.'
+  };
+  function renderResult(r){
+    const box = $('#result');
+    const list = h('ul', {class:'crit'});
+    r.items.slice().sort((a,b) => b.points - a.points).forEach(i => {
+      const lab = i.status === 'flag' ? 'Alerta' : i.status === 'warn' ? 'Atenção' : 'Sem alerta';
+      list.append(h('li', null,
+        h('span', {class:'pill ' + i.status, text:lab}),
+        h('div', null, h('b', {text:i.label}), h('small', {text:i.detail})),
+        h('span', {class:'pts', text: i.points ? '+' + i.points : '0'})));
+    });
+    const card = h('div', {class:'panel lvl-' + r.level},
+      h('div', {class:'result-head'},
+        h('div', null, h('h3', {class:'h-sub', text:'Nível de risco'}), h('p', {class:'lvl-word', text:LEVELS[r.level]})),
+        h('div', {class:'score', text:r.score + ' / 100 pontos'})),
+      h('div', {class:'meter', role:'img', 'aria-label':'Pontuação ' + r.score + ' de 100'}, h('i', {style:'left:' + r.score + '%'})),
+      h('div', {class:'meter-scale'}, h('span', {text:'Baixo'}), h('span', {text:'Médio'}), h('span', {text:'Alto'})),
+      h('p', {class:'reco callout', text:RECO[r.level]}),
+      r.company ? h('p', {class:'note', style:'margin-top:0'}, 'Empresa identificada: ', h('b', {text:r.company})) : h('p', {class:'note', style:'margin-top:0', text:'Empresa não identificada no texto.'}),
+      h('div', {class:'actions', style:'margin-top:.6rem'},
+        h('button', {class:'btn btn-primary btn-sm', type:'button', text:'Denunciar esta vaga', onclick(){ prefillReport(r); }}),
+        h('button', {class:'btn btn-ghost btn-sm', type:'button', text:'Consultar empresa', onclick(){ $('#e-q').value = r.company || ''; searchCompany(); location.hash = 'empresas'; }}),
+        h('button', {class:'btn btn-ghost btn-sm', type:'button', text:'Ver nos testes', onclick(){ location.hash = 'teste'; }})),
+      list);
+    box.replaceChildren(card);
+  }
+  function prefillReport(r){
+    $('#d-emp').value = r.company || '';
+    const flags = r.items.filter(i => i.status !== 'ok').map(i => '- ' + i.label + ': ' + i.detail);
+    $('#d-desc').value = 'Vaga analisada pelo Verifica com risco ' + LEVELS[r.level].toLowerCase() + ' (' + r.score + '/100).\nSinais encontrados:\n' + flags.join('\n');
+    $('#d-done').hidden = true;
+    location.hash = 'denuncia';
+  }
+  $('#btn-verify').addEventListener('click', runVerify);
+  $('#btn-clear').addEventListener('click', () => { $('#ad').value = ''; $('#empresa').value = ''; $('#salario').value = ''; currentSample = null; markChip(null); runVerify(); $('#ad').focus(); });
+  $('#ad').addEventListener('input', () => { currentSample = null; markChip(null); });
+
+  /* ---------- empresas ---------- */
+  const eTable = $('#e-table');
+  REGISTRY.forEach(r => eTable.append(h('tr', null, h('td', {text:r.name}), h('td', {text:r.country}), h('td', {text:r.status}))));
+  function communityPosts(){ return store.get('relatos', null) || SEED_POSTS; }
+  function searchCompany(){
+    const q = $('#e-q').value.trim(); const out = $('#e-out');
+    if(!q){ out.replaceChildren(h('div', {class:'empty', text:'Digite o nome de uma empresa.'})); return; }
+    const reg = findInRegistry(q);
+    const k = companyKey(q);
+    const posts = communityPosts().filter(p => { const pk = companyKey(p.empresa); return k.length > 3 && (pk === k || pk.includes(k) || k.includes(pk)); });
+    const kids = [];
+    if(reg) kids.push(h('div', {class:'found'}, h('b', {text:'Encontrada na base simulada'}), h('br'), reg.name + ' · ' + reg.country + ' · ' + reg.status.toLowerCase()));
+    else kids.push(h('div', {class:'notfound'}, h('b', {text:'Não encontrada na base simulada'}), h('br'), 'Sinal de alerta. Peça o número de registro, o endereço e a licença da empresa e confirme no órgão oficial do país.'));
+    const neg = posts.filter(p => p.tipo !== 'Experiência positiva').length;
+    kids.push(h('p', {class:'note', text: posts.length ? posts.length + ' relato(s) na comunidade, sendo ' + neg + ' de alerta.' : 'Nenhum relato da comunidade sobre esta empresa.'}));
+    if(posts.length) kids.push(h('div', {class:'actions'}, h('button', {class:'btn btn-ghost btn-sm', type:'button', text:'Ver relatos', onclick(){ location.hash = 'comunidade'; }})));
+    out.replaceChildren.apply(out, kids);
+  }
+  $('#e-go').addEventListener('click', searchCompany);
+  $('#e-q').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); searchCompany(); } });
+
+  /* ---------- comunidade ---------- */
+  const SEED_POSTS = [
+    {empresa:'Golden Horizon Digital Co., Ltd.', tipo:'Cobrança de taxa', texto:'Pediram US$ 150 antes da entrevista e disseram que o valor seria devolvido depois. Não fiz o pagamento.', exemplo:true},
+    {empresa:'Golden Horizon Digital Co., Ltd.', tipo:'Contato apenas por mensagem', texto:'O recrutador não aceitou videochamada em horário combinado e só respondia por áudio no aplicativo de mensagens.', exemplo:true},
+    {empresa:'Atlas Suporte Global Ltd.', tipo:'Experiência positiva', texto:'Recebi o contrato por e-mail com antecedência e a entrevista foi por videochamada com o gestor da área.', exemplo:true}
+  ];
+  function renderFeed(){
+    const feed = $('#c-feed'); feed.replaceChildren();
+    communityPosts().forEach(p => {
+      feed.append(h('li', null,
+        h('div', {class:'meta'}, h('b', {text:p.empresa}), h('span', {class:'badge' + (p.tipo === 'Experiência positiva' ? '' : ' alert'), text:p.tipo}), h('span', {class:'badge', text:p.exemplo ? 'Exemplo' : 'Relato anônimo'}), p.quando ? h('span', {text:p.quando}) : null),
+        h('div', {text:p.texto})));
+    });
+  }
+  $('#c-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const list = communityPosts().slice();
+    list.unshift({empresa:$('#c-emp').value.trim(), tipo:$('#c-tipo').value, texto:$('#c-txt').value.trim(), exemplo:false, quando:new Date().toLocaleString('pt-BR')});
+    store.set('relatos', list); $('#c-form').reset(); renderFeed();
+  });
+
+  /* ---------- denúncia ---------- */
+  $('#d-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const proto = 'VER-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const done = $('#d-done');
+    done.replaceChildren(
+      h('b', {text:'Denúncia registrada na simulação'}),
+      h('div', {class:'protocol', text:proto}),
+      h('p', {text:($('#d-anon').checked ? 'Envio anônimo. ' : '') + 'Nada foi enviado a terceiros. No projeto completo, a denúncia seria analisada e encaminhada conforme as parcerias.', style:'margin:.4rem 0 0'}));
+    done.hidden = false; $('#d-form').reset(); $('#d-anon').checked = true; done.scrollIntoView({block:'nearest'});
+  });
+
+  /* ---------- viagem ---------- */
+  const TRIP_ITEMS = [
+    'Li o contrato de trabalho completo, na minha língua ou traduzido.',
+    'A passagem de volta está no meu nome e eu tenho acesso à reserva.',
+    'Deixei cópia do passaporte e dos dados da vaga com meu contato de confiança.',
+    'Localizei a embaixada ou o consulado do Brasil no destino.',
+    'Consultei a empresa e o recrutador no Verifica.',
+    'Combinei horários de contato diários com alguém de confiança.',
+    'Sei que nunca devo entregar meu passaporte a terceiros.'
+  ];
+  const tripState = store.get('viagem', {});
+  const vList = $('#v-list');
+  TRIP_ITEMS.forEach((t, i) => {
+    const cb = h('input', {type:'checkbox', id:'v-i' + i});
+    cb.checked = !!tripState[i];
+    cb.addEventListener('change', () => { tripState[i] = cb.checked; store.set('viagem', tripState); updateTrip(); });
+    vList.append(h('li', null, h('label', {for:'v-i' + i}, cb, h('span', {text:t}))));
+  });
+  function updateTrip(){
+    const n = TRIP_ITEMS.filter((_, i) => tripState[i]).length;
+    $('#v-bar').style.width = (n / TRIP_ITEMS.length * 100) + '%';
+    $('#v-count').textContent = n + ' de ' + TRIP_ITEMS.length + ' itens confirmados.';
+  }
+  $('#v-make').addEventListener('click', () => {
+    const done = TRIP_ITEMS.filter((_, i) => tripState[i]).length;
+    const pending = TRIP_ITEMS.filter((_, i) => !tripState[i]);
+    const dt = $('#v-data').value ? new Date($('#v-data').value + 'T12:00:00').toLocaleDateString('pt-BR') : 'não informada';
+    const lines = [
+      'CARTÃO DE VIAGEM · VERIFICA',
+      'Destino: ' + ($('#v-dest').value || 'não informado'),
+      'Partida: ' + dt,
+      'Empresa: ' + ($('#v-emp').value || 'não informada'),
+      'Contato de confiança: ' + ($('#v-cn').value || 'não informado') + ($('#v-ct').value ? ' · ' + $('#v-ct').value : ''),
+      'Checklist: ' + done + ' de ' + TRIP_ITEMS.length + ' itens confirmados.'
+    ];
+    if(pending.length){ lines.push('Pendentes:'); pending.forEach(p => lines.push('- ' + p)); }
+    lines.push('', 'Se perder o contato por mais de 24 horas, procure a embaixada ou o consulado do Brasil e o Disque 100.');
+    $('#v-out').textContent = lines.join('\n');
+  });
+  $('#v-copy').addEventListener('click', () => copyText($('#v-out').textContent, null, $('#v-copy-note')));
+
+  /* ---------- alertas ---------- */
+  const ALERTS = [
+    {tipo:'Comunicado oficial', oficial:true, titulo:'FBI alerta sobre falsos anúncios de emprego ligados a trabalho forçado em scam compounds.', fonte:'FBI · 22 maio 2023'},
+    {tipo:'Comunicado oficial', oficial:true, titulo:'Especialistas da ONU pedem ação baseada em direitos humanos contra a criminalidade forçada em centros de golpe do Sudeste Asiático.', fonte:'OHCHR · 21 maio 2025'},
+    {tipo:'Denúncia', oficial:false, titulo:'Golden Horizon Digital Co., Ltd. recebeu 2 relatos de alerta na comunidade.', fonte:'Verifica · simulado'},
+    {tipo:'Alteração cadastral', oficial:false, titulo:'O domínio goldenhorizon-example.com foi registrado há menos de 30 dias.', fonte:'Verifica · simulado'}
+  ];
+  const aFeed = $('#a-feed');
+  ALERTS.forEach(a => aFeed.append(h('li', null,
+    h('div', {class:'meta'}, h('span', {class:'badge' + (a.oficial ? '' : ' alert'), text:a.tipo}), h('span', {text:a.fonte})),
+    h('div', {text:a.titulo}))));
+
+  /* ---------- painel de testes ---------- */
+  function renderTests(){
+    const tb = $('#t-table'); tb.replaceChildren();
+    let fraudsOk = 0, falsePos = 0;
+    SAMPLES.forEach(s => {
+      const r = analyze(s.text);
+      const ok = meetsExpectation(s, r.level);
+      if(!s.ctrl && ok) fraudsOk++;
+      if(s.ctrl && r.level !== 'baixo') falsePos++;
+      tb.append(h('tr', null,
+        h('td', {text:s.name}), h('td', {text:s.expectLabel}), h('td', {text:LEVELS[r.level]}),
+        h('td', {class:'num', text:r.score}), h('td', null, h('span', {class:'pill ' + (ok ? 'ok' : 'flag'), text: ok ? 'Acertou' : 'Errou'}))));
+    });
+    const m = $('#t-metrics'); m.replaceChildren(
+      h('div', {class:'metric'}, h('b', {text:fraudsOk + ' de 3'}), h('span', {text:'fraudes identificadas'})),
+      h('div', {class:'metric'}, h('b', {text:String(falsePos)}), h('span', {text:'falsos positivos nas vagas de controle'})));
+  }
+
+  const sampleC = SAMPLES.find(s => s.id === 'C');
+  function renderT3(){
+    const v = Number($('#t3').value);
+    $('#t3-val').textContent = fmtUSD(v);
+    const r = analyze(sampleC.text, {salary:v, forceVerified:$('#t3v').checked});
+    const sal = r.items.find(i => i.id === 'salario');
+    const ref = r.bench.usd;
+    $('#t3-out').replaceChildren(
+      h('p', {class:'lvl-' + r.level}, h('b', {text:'Risco total: '}), h('span', {class:'lvl-word', style:'font-size:1.6rem', text:LEVELS[r.level]}), ' (' + r.score + ' pontos)'),
+      h('p', {text:'Critério de salário: ' + sal.points + ' pontos, ' + r.ratio.toFixed(1).replace('.', ',') + ' vez(es) a referência de ' + fmtUSD(ref) + '.'}),
+      h('p', {class:'note', text:'O critério passa a pedir atenção a partir de ' + fmtUSD(ref * 1.8) + ' e vira alerta a partir de ' + fmtUSD(ref * 2.5) + '.'}));
+  }
+  $('#t3').addEventListener('input', renderT3); $('#t3v').addEventListener('change', renderT3);
+
+  let t4 = store.get('t4', []);
+  function renderT4(){
+    const tb = $('#t4-table'); tb.replaceChildren();
+    if(!t4.length){
+      tb.append(h('tr', null, h('td', {colspan:'5', style:'color:var(--ink-2)', text:'Nenhum participante registrado. Adicione o primeiro acima.'})));
+      $('#t4-metrics').replaceChildren(h('div', {class:'empty', style:'grid-column:1/-1', text:'As médias aparecem aqui quando houver registros.'}));
+      return;
+    }
+    let sa = 0, sb = 0, clear = 0;
+    t4.forEach((p, i) => {
+      sa += p.a; sb += p.b; if(p.c === 'sim') clear++;
+      const d = p.b - p.a;
+      tb.append(h('tr', null, h('td', {text:'P' + (i + 1)}), h('td', {class:'num', text:p.a}), h('td', {class:'num', text:p.b}), h('td', {class:'num', text:(d > 0 ? '+' : '') + d}), h('td', {text:p.c === 'sim' ? 'Sim' : 'Não'})));
+    });
+    const n = t4.length, fmt = x => x.toFixed(1).replace('.', ',');
+    $('#t4-metrics').replaceChildren(
+      h('div', {class:'metric'}, h('b', {text:fmt(sa / n)}), h('span', {text:'média antes do alerta'})),
+      h('div', {class:'metric'}, h('b', {text:fmt(sb / n)}), h('span', {text:'média depois do alerta'})),
+      h('div', {class:'metric'}, h('b', {text:fmt((sb - sa) / n)}), h('span', {text:'variação média'})),
+      h('div', {class:'metric'}, h('b', {text:Math.round(clear / n * 100) + '%'}), h('span', {text:'acharam o alerta claro (' + n + ' participantes)'})));
+  }
+  $('#t4-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = Number($('#t4-a').value), b = Number($('#t4-b').value);
+    if(!(a >= 0 && a <= 10 && b >= 0 && b <= 10)) return;
+    t4.push({a, b, c:$('#t4-c').value}); store.set('t4', t4); $('#t4-form').reset(); renderT4(); $('#t4-a').focus();
+  });
+  $('#t4-copy').addEventListener('click', () => {
+    const csv = 'participante,antes,depois,diferenca,alerta_claro\n' + t4.map((p, i) => ['P' + (i + 1), p.a, p.b, p.b - p.a, p.c].join(',')).join('\n');
+    copyText(csv, $('#t4-csv'), null);
+  });
+  let clearArmed = false;
+  $('#t4-clear').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    if(!clearArmed){ clearArmed = true; btn.textContent = 'Confirmar limpeza'; setTimeout(() => { clearArmed = false; btn.textContent = 'Limpar registros'; }, 4000); return; }
+    clearArmed = false; btn.textContent = 'Limpar registros'; t4 = []; store.set('t4', t4); renderT4();
+  });
+
+  /* ---------- início ---------- */
+  renderFeed(); updateTrip(); renderTests(); renderT3(); renderT4(); searchCompany();
+  loadSample('C');
+  route();
+})();
+</script>
